@@ -1,0 +1,129 @@
+-- B 2V | Speed + High Jump
+-- LocalScript / Executor Lua
+
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer
+
+local speedEnabled = false
+local jumpEnabled = false
+
+local speedValue = 50
+local jumpValue = 100
+
+local function getHumanoid()
+    local char = player.Character or player.CharacterAdded:Wait()
+    return char:FindFirstChildOfClass("Humanoid")
+end
+
+local gui = Instance.new("ScreenGui")
+gui.Name = "B2V"
+gui.ResetOnSpawn = false
+gui.Parent = game:GetService("CoreGui")
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.new(0, 250, 0, 230)
+frame.Position = UDim2.new(0.5, -125, 0.5, -115)
+frame.BackgroundColor3 = Color3.fromRGB(25,25,25)
+frame.Active = true
+frame.Draggable = true
+frame.Parent = gui
+
+local title = Instance.new("TextLabel")
+title.Size = UDim2.new(1,0,0,40)
+title.BackgroundColor3 = Color3.fromRGB(40,40,40)
+title.Text = "B 2V"
+title.TextColor3 = Color3.new(1,1,1)
+title.TextSize = 22
+title.Parent = frame
+
+local function makeButton(text, y)
+    local b = Instance.new("TextButton")
+    b.Size = UDim2.new(0,210,0,40)
+    b.Position = UDim2.new(0,20,0,y)
+    b.BackgroundColor3 = Color3.fromRGB(55,55,55)
+    b.TextColor3 = Color3.new(1,1,1)
+    b.TextSize = 16
+    b.Text = text
+    b.Parent = frame
+    return b
+end
+
+local speedBtn = makeButton("วิ่งเร็ว : OFF", 50)
+local jumpBtn = makeButton("กระโดดสูง : OFF", 100)
+
+local speedBox = Instance.new("TextBox")
+speedBox.Size = UDim2.new(0,100,0,35)
+speedBox.Position = UDim2.new(0,20,0,155)
+speedBox.Text = tostring(speedValue)
+speedBox.PlaceholderText = "Speed"
+speedBox.TextSize = 16
+speedBox.Parent = frame
+
+local jumpBox = Instance.new("TextBox")
+jumpBox.Size = UDim2.new(0,100,0,35)
+jumpBox.Position = UDim2.new(0,130,0,155)
+jumpBox.Text = tostring(jumpValue)
+jumpBox.PlaceholderText = "Jump"
+jumpBox.TextSize = 16
+jumpBox.Parent = frame
+
+speedBtn.MouseButton1Click:Connect(function()
+    speedEnabled = not speedEnabled
+    speedBtn.Text = "วิ่งเร็ว : " .. (speedEnabled and "ON" or "OFF")
+
+    local hum = getHumanoid()
+    if hum then
+        hum.WalkSpeed = speedEnabled and speedValue or 16
+    end
+end)
+
+jumpBtn.MouseButton1Click:Connect(function()
+    jumpEnabled = not jumpEnabled
+    jumpBtn.Text = "กระโดดสูง : " .. (jumpEnabled and "ON" or "OFF")
+
+    local hum = getHumanoid()
+    if hum then
+        hum.UseJumpPower = true
+        hum.JumpPower = jumpEnabled and jumpValue or 50
+    end
+end)
+
+speedBox.FocusLost:Connect(function()
+    local value = tonumber(speedBox.Text)
+    if value then
+        speedValue = math.clamp(value, 1, 500)
+
+        if speedEnabled then
+            local hum = getHumanoid()
+            if hum then
+                hum.WalkSpeed = speedValue
+            end
+        end
+    end
+end)
+
+jumpBox.FocusLost:Connect(function()
+    local value = tonumber(jumpBox.Text)
+    if value then
+        jumpValue = math.clamp(value, 1, 500)
+
+        if jumpEnabled then
+            local hum = getHumanoid()
+            if hum then
+                hum.UseJumpPower = true
+                hum.JumpPower = jumpValue
+            end
+        end
+    end
+end)
+
+player.CharacterAdded:Connect(function()
+    task.wait(1)
+
+    local hum = getHumanoid()
+    if hum then
+        hum.WalkSpeed = speedEnabled and speedValue or 16
+        hum.UseJumpPower = true
+        hum.JumpPower = jumpEnabled and jumpValue or 50
+    end
+end)
